@@ -83,36 +83,36 @@ namespace MiniSupermarket.WinForms
             txtDescription.TabIndex = 2;
 
             // btnLoad
-            btnLoad.Location = new Point(455, 60);
+            btnLoad.Location = new Point(450, 60);
             btnLoad.Name = "btnLoad";
-            btnLoad.Size = new Size(95, 32);
+            btnLoad.Size = new Size(120, 32);
             btnLoad.TabIndex = 3;
             btnLoad.Text = "Tải lại";
             btnLoad.UseVisualStyleBackColor = true;
             btnLoad.Click += btnLoad_Click;
 
             // btnAdd
-            btnAdd.Location = new Point(565, 60);
+            btnAdd.Location = new Point(580, 60);
             btnAdd.Name = "btnAdd";
-            btnAdd.Size = new Size(95, 32);
+            btnAdd.Size = new Size(120, 32);
             btnAdd.TabIndex = 4;
             btnAdd.Text = "Thêm mới";
             btnAdd.UseVisualStyleBackColor = true;
             btnAdd.Click += btnAdd_Click;
 
             // btnUpdate
-            btnUpdate.Location = new Point(455, 102);
+            btnUpdate.Location = new Point(450, 102);
             btnUpdate.Name = "btnUpdate";
-            btnUpdate.Size = new Size(95, 32);
+            btnUpdate.Size = new Size(120, 32);
             btnUpdate.TabIndex = 5;
             btnUpdate.Text = "Cập nhật";
             btnUpdate.UseVisualStyleBackColor = true;
             btnUpdate.Click += btnUpdate_Click;
 
             // btnDelete
-            btnDelete.Location = new Point(565, 102);
+            btnDelete.Location = new Point(580, 102);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(95, 32);
+            btnDelete.Size = new Size(120, 32);
             btnDelete.TabIndex = 6;
             btnDelete.Text = "Xóa";
             btnDelete.UseVisualStyleBackColor = true;

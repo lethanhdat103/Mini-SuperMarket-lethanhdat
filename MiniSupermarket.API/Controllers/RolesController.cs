@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 
@@ -5,6 +6,7 @@ namespace MiniSupermarket.API.Controllers
 {
     [Route("api/[controller]")] // Định tuyến cơ sở: /api/roles
     [ApiController]
+    [Authorize(Roles = "Admin,Cashier")] // Yêu cầu đăng nhập (Admin & Cashier được xem và tìm kiếm)
     public class RolesController : ControllerBase
     {
         // Dữ liệu mẫu lưu tạm trên RAM (In-Memory)
@@ -51,8 +53,9 @@ namespace MiniSupermarket.API.Controllers
             return Ok(result);
         }
 
-        // 4. CREATE: Thêm mới vai trò (POST /api/roles)
+        // 4. CREATE: Chỉ Admin mới được thêm mới vai trò (POST /api/roles)
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create([FromBody] Role newRole)
         {
             if (string.IsNullOrWhiteSpace(newRole.RoleName))
@@ -66,8 +69,9 @@ namespace MiniSupermarket.API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = newRole.Id }, newRole);
         }
 
-        // 5. UPDATE: Cập nhật thông tin vai trò (PUT /api/roles/{id})
+        // 5. UPDATE: Chỉ Admin mới được cập nhật thông tin vai trò (PUT /api/roles/{id})
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public IActionResult Update(int id, [FromBody] Role updateRole)
         {
             var role = _roles.FirstOrDefault(r => r.Id == id);
@@ -86,8 +90,9 @@ namespace MiniSupermarket.API.Controllers
             return NoContent();
         }
 
-        // 6. DELETE: Xóa vai trò theo ID (DELETE /api/roles/{id})
+        // 6. DELETE: Chỉ Admin mới được xóa vai trò theo ID (DELETE /api/roles/{id})
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
             var role = _roles.FirstOrDefault(r => r.Id == id);

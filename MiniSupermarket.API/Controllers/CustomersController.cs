@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 
@@ -5,6 +6,7 @@ namespace MiniSupermarket.API.Controllers
 {
     [Route("api/[controller]")] // Định tuyến cơ sở: /api/customers
     [ApiController]
+    [Authorize(Roles = "Admin,Cashier")] // Yêu cầu đăng nhập bằng quyền Admin hoặc Cashier
     public class CustomersController : ControllerBase
     {
         // Dữ liệu mẫu lưu tạm trên RAM (In-Memory) phục vụ kiểm thử
@@ -53,8 +55,9 @@ namespace MiniSupermarket.API.Controllers
             return Ok(result);
         }
 
-        // 4. CREATE: Thêm mới khách hàng (POST /api/customers)
+        // 4. CREATE: Chỉ tài khoản có Role = Admin mới được thêm mới khách hàng (POST /api/customers)
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create([FromBody] Customer newCustomer)
         {
             if (string.IsNullOrWhiteSpace(newCustomer.CustomerName) || string.IsNullOrWhiteSpace(newCustomer.PhoneNumber))
@@ -74,8 +77,9 @@ namespace MiniSupermarket.API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = newCustomer.CustomerId }, newCustomer);
         }
 
-        // 5. UPDATE: Cập nhật thông tin khách hàng (PUT /api/customers/{id})
+        // 5. UPDATE: Chỉ tài khoản có Role = Admin mới được cập nhật khách hàng (PUT /api/customers/{id})
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public IActionResult Update(int id, [FromBody] Customer updateCustomer)
         {
             var customer = _customers.FirstOrDefault(c => c.CustomerId == id);
@@ -103,8 +107,9 @@ namespace MiniSupermarket.API.Controllers
             return NoContent();
         }
 
-        // 6. DELETE: Xóa khách hàng theo ID (DELETE /api/customers/{id})
+        // 6. DELETE: Chỉ tài khoản có Role = Admin mới được phép xóa khách hàng
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public IActionResult Delete(int id)
         {
             var customer = _customers.FirstOrDefault(c => c.CustomerId == id);

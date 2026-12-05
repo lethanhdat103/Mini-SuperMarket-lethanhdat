@@ -1,21 +1,51 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 
 namespace MiniSupermarket.WinForms
 {
     public partial class FormRoleManagement : Form
     {
-        private static readonly HttpClient _client = new HttpClient
-        {
-            BaseAddress = new Uri("https://localhost:7174/api/")
-        };
-
         public FormRoleManagement()
         {
             InitializeComponent();
         }
 
+        private HttpClient GetAuthenticatedClient()
+        {
+            var client = new HttpClient
+            {
+                BaseAddress = new Uri(ApiClientService.BaseApiUrl)
+            };
+
+            if (!string.IsNullOrEmpty(SessionManager.JwtToken))
+            {
+                client.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+            }
+
+            return client;
+        }
+
         private async void FormRoleManagement_Load(object? sender, EventArgs e)
         {
+            // Phân quyền giao diện: Chỉ Admin mới được Thêm / Sửa / Xóa vai trò
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnAdd.Enabled = false;
+                btnAdd.Text = "Thêm (Admin)";
+                btnUpdate.Enabled = false;
+                btnUpdate.Text = "Sửa (Admin)";
+                btnDelete.Enabled = false;
+                btnDelete.Text = "Xóa (Admin)";
+                txtRoleName.ReadOnly = true;
+                txtDescription.ReadOnly = true;
+            }
+
+            if (!string.IsNullOrEmpty(SessionManager.CurrentRole))
+            {
+                this.Text = $"Quản lý Vai trò - Quyền hiện tại: {SessionManager.CurrentRole}";
+            }
+
             await LoadRolesAsync();
         }
 
@@ -23,7 +53,8 @@ namespace MiniSupermarket.WinForms
         {
             try
             {
-                var roles = await _client.GetFromJsonAsync<List<RoleDto>>("roles");
+                using var client = GetAuthenticatedClient();
+                var roles = await client.GetFromJsonAsync<List<RoleDto>>("roles");
                 dgvRoles.DataSource = roles;
             }
             catch (Exception ex)
@@ -64,12 +95,17 @@ namespace MiniSupermarket.WinForms
 
             try
             {
-                var response = await _client.PostAsJsonAsync("roles", newRole);
+                using var client = GetAuthenticatedClient();
+                var response = await client.PostAsJsonAsync("roles", newRole);
                 if (response.IsSuccessStatusCode)
                 {
                     MessageBox.Show("Thêm vai trò thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await LoadRolesAsync();
                     ClearInputs();
+                }
+                else if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+                {
+                    MessageBox.Show("Bạn không có quyền thêm vai trò! (Chỉ Admin mới được phép)", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 else
                 {
@@ -105,12 +141,17 @@ namespace MiniSupermarket.WinForms
 
             try
             {
-                var response = await _client.PutAsJsonAsync($"roles/{id}", updateRole);
+                using var client = GetAuthenticatedClient();
+                var response = await client.PutAsJsonAsync($"roles/{id}", updateRole);
                 if (response.IsSuccessStatusCode)
                 {
                     MessageBox.Show("Cập nhật vai trò thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     await LoadRolesAsync();
                     ClearInputs();
+                }
+                else if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+                {
+                    MessageBox.Show("Bạn không có quyền sửa vai trò! (Chỉ Admin mới được phép)", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 else
                 {
@@ -136,12 +177,17 @@ namespace MiniSupermarket.WinForms
             {
                 try
                 {
-                    var response = await _client.DeleteAsync($"roles/{id}");
+                    using var client = GetAuthenticatedClient();
+                    var response = await client.DeleteAsync($"roles/{id}");
                     if (response.IsSuccessStatusCode)
                     {
                         MessageBox.Show("Xóa vai trò thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
                         await LoadRolesAsync();
                         ClearInputs();
+                    }
+                    else if (response.StatusCode == System.Net.HttpStatusCode.Forbidden)
+                    {
+                        MessageBox.Show("Bạn không có quyền xóa vai trò! (Chỉ Admin mới được phép)", "Không đủ quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                     else
                     {
@@ -166,7 +212,8 @@ namespace MiniSupermarket.WinForms
 
             try
             {
-                var result = await _client.GetFromJsonAsync<List<RoleDto>>($"roles/search?keyword={Uri.EscapeDataString(keyword)}");
+                using var client = GetAuthenticatedClient();
+                var result = await client.GetFromJsonAsync<List<RoleDto>>($"roles/search?keyword={Uri.EscapeDataString(keyword)}");
                 dgvRoles.DataSource = result;
             }
             catch (Exception ex)

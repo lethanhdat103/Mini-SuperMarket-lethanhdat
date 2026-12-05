@@ -131,36 +131,36 @@ namespace MiniSupermarket.WinForms
             cboMembershipRank.TabIndex = 5;
 
             // btnLoad
-            btnLoad.Location = new Point(710, 55);
+            btnLoad.Location = new Point(705, 55);
             btnLoad.Name = "btnLoad";
-            btnLoad.Size = new Size(100, 30);
+            btnLoad.Size = new Size(120, 30);
             btnLoad.TabIndex = 6;
             btnLoad.Text = "Tải lại";
             btnLoad.UseVisualStyleBackColor = true;
             btnLoad.Click += btnLoad_Click;
 
             // btnAdd
-            btnAdd.Location = new Point(710, 90);
+            btnAdd.Location = new Point(705, 90);
             btnAdd.Name = "btnAdd";
-            btnAdd.Size = new Size(100, 30);
+            btnAdd.Size = new Size(120, 30);
             btnAdd.TabIndex = 7;
             btnAdd.Text = "Thêm mới";
             btnAdd.UseVisualStyleBackColor = true;
             btnAdd.Click += btnAdd_Click;
 
             // btnUpdate
-            btnUpdate.Location = new Point(710, 125);
+            btnUpdate.Location = new Point(705, 125);
             btnUpdate.Name = "btnUpdate";
-            btnUpdate.Size = new Size(100, 30);
+            btnUpdate.Size = new Size(120, 30);
             btnUpdate.TabIndex = 8;
             btnUpdate.Text = "Cập nhật";
             btnUpdate.UseVisualStyleBackColor = true;
             btnUpdate.Click += btnUpdate_Click;
 
             // btnDelete
-            btnDelete.Location = new Point(710, 160);
+            btnDelete.Location = new Point(705, 160);
             btnDelete.Name = "btnDelete";
-            btnDelete.Size = new Size(100, 30);
+            btnDelete.Size = new Size(120, 30);
             btnDelete.TabIndex = 9;
             btnDelete.Text = "Xóa";
             btnDelete.UseVisualStyleBackColor = true;
@@ -198,14 +198,14 @@ namespace MiniSupermarket.WinForms
             dgvCustomers.Name = "dgvCustomers";
             dgvCustomers.ReadOnly = true;
             dgvCustomers.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvCustomers.Size = new Size(790, 270);
+            dgvCustomers.Size = new Size(805, 270);
             dgvCustomers.TabIndex = 12;
             dgvCustomers.CellClick += dgvCustomers_CellClick;
 
             // FormCustomerManagement
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(830, 500);
+            ClientSize = new Size(845, 500);
             Controls.Add(dgvCustomers);
             Controls.Add(btnSearch);
             Controls.Add(txtKeyword);
