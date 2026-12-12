@@ -29,6 +29,7 @@ namespace MiniSupermarket.WinForms
             btnUpdate = new Button();
             btnDelete = new Button();
             btnSearch = new Button();
+            btnOpenProducts = new Button();
             btnOpenRoles = new Button();
             btnOpenCustomers = new Button();
             btnLogout = new Button();
@@ -41,29 +42,37 @@ namespace MiniSupermarket.WinForms
             lblTitle.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
             lblTitle.Location = new Point(20, 15);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(340, 25);
-            lblTitle.Text = "QUẢN LÝ NHÓM HÀNG (CATEGORIES)";
+            lblTitle.Size = new Size(220, 25);
+            lblTitle.Text = "QUẢN LÝ NHÓM HÀNG";
 
-            // btnOpenRoles
-            btnOpenRoles.Location = new Point(420, 14);
-            btnOpenRoles.Name = "btnOpenRoles";
-            btnOpenRoles.Size = new Size(125, 30);
-            btnOpenRoles.Text = "Mở QL Vai trò";
-            btnOpenRoles.UseVisualStyleBackColor = true;
-            btnOpenRoles.Click += btnOpenRoles_Click;
+            // btnOpenProducts
+            btnOpenProducts.Location = new Point(295, 14);
+            btnOpenProducts.Name = "btnOpenProducts";
+            btnOpenProducts.Size = new Size(135, 30);
+            btnOpenProducts.Text = "Mở QL Sản phẩm";
+            btnOpenProducts.UseVisualStyleBackColor = true;
+            btnOpenProducts.Click += btnOpenProducts_Click;
 
             // btnOpenCustomers
-            btnOpenCustomers.Location = new Point(555, 14);
+            btnOpenCustomers.Location = new Point(440, 14);
             btnOpenCustomers.Name = "btnOpenCustomers";
             btnOpenCustomers.Size = new Size(145, 30);
             btnOpenCustomers.Text = "Mở QL Khách hàng";
             btnOpenCustomers.UseVisualStyleBackColor = true;
             btnOpenCustomers.Click += btnOpenCustomers_Click;
 
+            // btnOpenRoles
+            btnOpenRoles.Location = new Point(595, 14);
+            btnOpenRoles.Name = "btnOpenRoles";
+            btnOpenRoles.Size = new Size(130, 30);
+            btnOpenRoles.Text = "Mở QL Vai trò";
+            btnOpenRoles.UseVisualStyleBackColor = true;
+            btnOpenRoles.Click += btnOpenRoles_Click;
+
             // btnLogout
-            btnLogout.Location = new Point(710, 14);
+            btnLogout.Location = new Point(735, 14);
             btnLogout.Name = "btnLogout";
-            btnLogout.Size = new Size(90, 30);
+            btnLogout.Size = new Size(105, 30);
             btnLogout.Text = "Đăng xuất";
             btnLogout.UseVisualStyleBackColor = true;
             btnLogout.Click += btnLogout_Click;
@@ -176,14 +185,14 @@ namespace MiniSupermarket.WinForms
             dgvCategories.Name = "dgvCategories";
             dgvCategories.ReadOnly = true;
             dgvCategories.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvCategories.Size = new Size(780, 260);
+            dgvCategories.Size = new Size(820, 260);
             dgvCategories.TabIndex = 9;
             dgvCategories.CellClick += dgvCategories_CellClick;
 
             // FormCategoryManagement
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(820, 500);
+            ClientSize = new Size(860, 500);
             Controls.Add(dgvCategories);
             Controls.Add(btnSearch);
             Controls.Add(txtKeyword);
@@ -199,8 +208,9 @@ namespace MiniSupermarket.WinForms
             Controls.Add(txtId);
             Controls.Add(lblId);
             Controls.Add(btnLogout);
-            Controls.Add(btnOpenCustomers);
             Controls.Add(btnOpenRoles);
+            Controls.Add(btnOpenCustomers);
+            Controls.Add(btnOpenProducts);
             Controls.Add(lblTitle);
             Name = "FormCategoryManagement";
             StartPosition = FormStartPosition.CenterScreen;
@@ -225,6 +235,7 @@ namespace MiniSupermarket.WinForms
         private Button btnUpdate = null!;
         private Button btnDelete = null!;
         private Button btnSearch = null!;
+        private Button btnOpenProducts = null!;
         private Button btnOpenRoles = null!;
         private Button btnOpenCustomers = null!;
         private Button btnLogout = null!;

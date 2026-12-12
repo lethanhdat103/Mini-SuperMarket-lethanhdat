@@ -232,6 +232,13 @@ namespace MiniSupermarket.WinForms
             }
         }
 
+        // Mở form Quản lý Sản phẩm (Products - kết nối SQL Server)
+        private void btnOpenProducts_Click(object? sender, EventArgs e)
+        {
+            var frm = new FormProductManagement();
+            frm.Show();
+        }
+
         // Mở form Quản lý Vai trò (Mở rộng theo Slide Buổi 1)
         private void btnOpenRoles_Click(object? sender, EventArgs e)
         {

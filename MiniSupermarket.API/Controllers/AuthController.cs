@@ -1,5 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using MiniSupermarket.API.Data;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
@@ -11,17 +13,35 @@ namespace MiniSupermarket.API.Controllers
     public class AuthController : ControllerBase
     {
         private readonly IConfiguration _configuration;
+        private readonly SupermarketDbContext _context;
 
-        public AuthController(IConfiguration configuration)
+        public AuthController(IConfiguration configuration, SupermarketDbContext context)
         {
             _configuration = configuration;
+            _context = context;
         }
 
         // Endpoint Đăng nhập: POST /api/auth/login
         [HttpPost("login")]
-        public IActionResult Login([FromBody] LoginRequestDto request)
+        public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
         {
-            // Kiểm tra tài khoản mẫu (Trong thực tế sẽ truy vấn qua EF Core / SQL Server)
+            // 1. Kiểm tra tài khoản thực trong bảng Users của SQL Server (Phụ lục Thực hành 6 bảng)
+            var dbUser = await _context.Users
+                .AsNoTracking()
+                .FirstOrDefaultAsync(u => u.Username == request.Username && u.PasswordHash == request.Password);
+
+            if (dbUser != null)
+            {
+                if (!dbUser.IsActive)
+                {
+                    return Unauthorized(new { success = false, message = "Tài khoản này đã bị khóa!" });
+                }
+
+                var dbToken = GenerateJwtToken(dbUser.Username, dbUser.Role);
+                return Ok(new { success = true, token = dbToken, role = dbUser.Role, fullName = dbUser.FullName });
+            }
+
+            // 2. Giữ tương thích ngược với 2 tài khoản mẫu nhanh của Buổi 2 (admin/123456 và cashier/123456)
             if (request.Username == "admin" && request.Password == "123456")
             {
                 var token = GenerateJwtToken(request.Username, "Admin");
@@ -41,7 +61,6 @@ namespace MiniSupermarket.API.Controllers
         private string GenerateJwtToken(string username, string role)
         {
             var tokenHandler = new JwtSecurityTokenHandler();
-            // Lấy khóa bí mật từ appsettings.json (hoặc dùng khóa mặc định nếu chưa cấu hình)
             var key = Encoding.ASCII.GetBytes(_configuration["JwtSettings:Secret"] ?? "SupermarketSecretKeyDoAnMonHoc2026SecureString!!");
 
             var tokenDescriptor = new SecurityTokenDescriptor
@@ -51,7 +70,7 @@ namespace MiniSupermarket.API.Controllers
                     new Claim(ClaimTypes.Name, username),
                     new Claim(ClaimTypes.Role, role)
                 }),
-                Expires = DateTime.UtcNow.AddHours(2), // Thời hạn sống của token là 2 tiếng
+                Expires = DateTime.UtcNow.AddHours(2),
                 SigningCredentials = new SigningCredentials(
                     new SymmetricSecurityKey(key),
                     SecurityAlgorithms.HmacSha256Signature)
