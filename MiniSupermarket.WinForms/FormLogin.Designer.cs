@@ -36,10 +36,10 @@ namespace MiniSupermarket.WinForms
             // lblSubtitle
             lblSubtitle.AutoSize = true;
             lblSubtitle.ForeColor = Color.DimGray;
-            lblSubtitle.Location = new Point(92, 52);
+            lblSubtitle.Location = new Point(78, 52);
             lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(240, 15);
-            lblSubtitle.Text = "Quản lý Siêu thị Mini (MiniSupermarket)";
+            lblSubtitle.Size = new Size(265, 15);
+            lblSubtitle.Text = "POS & Danh mục — Bách hóa Xanh An Phước";
 
             // lblUser
             lblUser.AutoSize = true;
@@ -105,7 +105,7 @@ namespace MiniSupermarket.WinForms
             MaximizeBox = false;
             Name = "FormLogin";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Đăng nhập - MiniSupermarket";
+            Text = "Đăng nhập - Bách hóa Xanh An Phước";
             ResumeLayout(false);
             PerformLayout();
         }

@@ -52,7 +52,7 @@ namespace MiniSupermarket.WinForms
             }
 
             // Hiển thị thông tin vai trò đang đăng nhập trên tiêu đề Form
-            this.Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+            this.Text = $"Bách hóa Xanh An Phước - Quản lý Khách hàng ({SessionManager.CurrentRole})";
 
             await LoadCustomersAsync();
         }

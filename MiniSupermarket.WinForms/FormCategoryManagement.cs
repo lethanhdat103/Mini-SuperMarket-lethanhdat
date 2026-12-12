@@ -46,7 +46,7 @@ namespace MiniSupermarket.WinForms
 
             if (!string.IsNullOrEmpty(SessionManager.CurrentRole))
             {
-                this.Text = $"Quản lý Nhóm hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+                this.Text = $"Bách hóa Xanh An Phước - Quản lý Nhóm hàng ({SessionManager.CurrentRole})";
             }
 
             await LoadDataAsync();
