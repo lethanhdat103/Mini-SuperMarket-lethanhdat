@@ -19,6 +19,7 @@ namespace MiniSupermarket.WinForms
             panelSidebar = new Panel();
             lblLogo = new Label();
             btnPOS = new Button();
+            btnSalesHistory = new Button();
             btnCategory = new Button();
             btnProduct = new Button();
             btnCustomer = new Button();
@@ -61,6 +62,7 @@ namespace MiniSupermarket.WinForms
             // Helper styling for Flat Sidebar Buttons (Dock = Top, Height = 45)
             // Thứ tự thêm vào Controls (Dock = Top) từ dưới lên để hiển thị đúng thứ tự trên xuống
             ConfigureSidebarButton(btnPOS, "btnPOS", "  🛒  Bán hàng (POS)", btnPOS_Click);
+            ConfigureSidebarButton(btnSalesHistory, "btnSalesHistory", "  🧾  Hóa đơn & Ca bán", btnSalesHistory_Click);
             ConfigureSidebarButton(btnCategory, "btnCategory", "  📁  Quản lý Danh mục", btnCategory_Click);
             ConfigureSidebarButton(btnProduct, "btnProduct", "  📦  Quản lý Sản phẩm", btnProduct_Click);
             ConfigureSidebarButton(btnCustomer, "btnCustomer", "  👥  Quản lý Khách hàng", btnCustomer_Click);
@@ -98,6 +100,7 @@ namespace MiniSupermarket.WinForms
             panelSidebar.Controls.Add(btnCustomer);
             panelSidebar.Controls.Add(btnProduct);
             panelSidebar.Controls.Add(btnCategory);
+            panelSidebar.Controls.Add(btnSalesHistory);
             panelSidebar.Controls.Add(btnPOS);
             panelSidebar.Controls.Add(lblLogo);
             panelSidebar.Controls.Add(panelUserFooter);
@@ -204,6 +207,7 @@ namespace MiniSupermarket.WinForms
         private Panel panelSidebar = null!;
         private Label lblLogo = null!;
         private Button btnPOS = null!;
+        private Button btnSalesHistory = null!;
         private Button btnCategory = null!;
         private Button btnProduct = null!;
         private Button btnCustomer = null!;

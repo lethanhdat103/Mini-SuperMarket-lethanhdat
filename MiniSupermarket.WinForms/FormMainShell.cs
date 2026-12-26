@@ -105,6 +105,7 @@ namespace MiniSupermarket.WinForms
                 case "ADMIN":
                     // Quản trị viên: Có toàn quyền sử dụng tất cả các nút
                     btnPOS.Visible = true;
+                    btnSalesHistory.Visible = true;
                     btnCategory.Visible = true;
                     btnProduct.Visible = true;
                     btnCustomer.Visible = true;
@@ -113,8 +114,9 @@ namespace MiniSupermarket.WinForms
                     break;
 
                 case "CASHIER":
-                    // Thu ngân: Chỉ truy cập màn hình Bán hàng (POS) và Khách hàng
+                    // Thu ngân: Bán hàng POS, Hóa đơn & Tổng kết ca bán, và Quản lý Khách hàng thành viên
                     btnPOS.Visible = true;
+                    btnSalesHistory.Visible = true;
                     btnCustomer.Visible = true;
                     btnCategory.Visible = false;
                     btnProduct.Visible = false;
@@ -125,6 +127,7 @@ namespace MiniSupermarket.WinForms
                 case "WAREHOUSE":
                     // Thủ kho: Chỉ quản lý Danh mục nhóm hàng và Sản phẩm tồn kho
                     btnPOS.Visible = false;
+                    btnSalesHistory.Visible = false;
                     btnCustomer.Visible = false;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
@@ -175,6 +178,18 @@ namespace MiniSupermarket.WinForms
             }
 
             OpenChildForm(new FormPOS(), "HỆ THỐNG QUẦY BÁN HÀNG & THU NGÂN (POS)", btnPOS);
+        }
+
+        // 1B. Hóa đơn & Tổng kết ca bán (Admin & Cashier)
+        private void btnSalesHistory_Click(object? sender, EventArgs e)
+        {
+            if (SessionManager.CurrentRole != "Admin" && SessionManager.CurrentRole != "Cashier")
+            {
+                MessageBox.Show("Bạn không có quyền xem Lịch sử Hóa đơn & Ca bán!", "Từ chối", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+
+            OpenChildForm(new FormSalesHistory(), "QUẢN LÝ HÓA ĐƠN & TỔNG KẾT CA BÁN", btnSalesHistory);
         }
 
         // 2. Quản lý Danh mục (Admin & Warehouse)

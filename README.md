@@ -39,9 +39,13 @@ Script SQL lưu tại `MiniSupermarket.API/Data/Buoi5_StoredProcedures.sql` (đ�
 
 | Vai trò | Màn hình mặc định | Menu hiển thị | Tài khoản kiểm thử (MK: `123456`) |
 | :--- | :--- | :--- | :--- |
-| **Admin** | `FormCategoryManagement` | Đủ 6 nút (`POS`, `Danh mục`, `Sản phẩm`, `Khách hàng`, `Báo cáo`, `Tài khoản`) | `admin01`, `admin02`, `admin_backup`, `supervisor` |
-| **Cashier** | `FormPOS` | Chỉ 2 nút (`Bán hàng POS`, `Khách hàng`) | `cashier01` .. `cashier06` |
+| **Admin** | `FormCategoryManagement` | Đủ 7 nút (`POS`, `Hóa đơn & Ca bán`, `Danh mục`, `Sản phẩm`, `Khách hàng`, `Báo cáo`, `Tài khoản`) | `admin01`, `admin02`, `admin_backup`, `supervisor` |
+| **Cashier** | `FormPOS` | 3 nút bán hàng (`Bán hàng POS` nâng cao, `Hóa đơn & Ca bán`, `Khách hàng`) | `cashier01` .. `cashier06` |
 | **Warehouse** | `FormProductManagement` | Chỉ 2 nút (`Danh mục`, `Sản phẩm`) | `ware01` .. `ware05` |
+
+### Bộ tính năng chuyên biệt cho Thu ngân (`Cashier`)
+- **Quầy POS nâng cao (`FormPOS`):** Quét mã vạch (`F2`) hoặc tìm & click đúp chọn nhanh sản phẩm; nút `+ Tăng SL` / `- Giảm SL` / `Xóa món` trong giỏ; tự động áp ưu đãi giảm giá theo hạng thẻ thành viên (`Bạc 2%`, `Vàng 5%`, `Bạch Kim 10%`) hoặc nhập tay; chọn hình thức thanh toán (`Tiền mặt`, `Chuyển khoản / QR`, `Thẻ ngân hàng`); 5 nút mệnh giá tiền nhanh (`50K`, `100K`, `200K`, `500K`, `Đủ`); xem & lưu phiếu hóa đơn `.txt`.
+- **Quản lý Hóa đơn & Ca bán (`FormSalesHistory`):** 3 thẻ KPI tổng kết ca của thu ngân (số hóa đơn, doanh thu ca, tổng SP đã bán), tra cứu hóa đơn theo mã/khách/ngày, xem chi tiết từng món (`GET /api/orders/{id}/details`), in lại hóa đơn và hủy đơn hoàn trả tồn kho tự động (`DELETE /api/Checkout/cancel/{id}`).
 
 ---
 
