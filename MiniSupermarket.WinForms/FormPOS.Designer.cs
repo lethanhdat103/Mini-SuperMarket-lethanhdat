@@ -23,6 +23,11 @@ namespace MiniSupermarket.WinForms
             btnAddBarcode = new Button();
             lblQuickSearch = new Label();
             txtQuickSearch = new TextBox();
+            lblManualSelect = new Label();
+            cboManualProduct = new ComboBox();
+            lblManualQty = new Label();
+            nudManualQty = new NumericUpDown();
+            btnAddManual = new Button();
             dgvQuickProducts = new DataGridView();
             panelCartActions = new Panel();
             lblCartHeading = new Label();
@@ -60,6 +65,7 @@ namespace MiniSupermarket.WinForms
             ((System.ComponentModel.ISupportInitialize)dgvQuickProducts).BeginInit();
             ((System.ComponentModel.ISupportInitialize)dgvCart).BeginInit();
             ((System.ComponentModel.ISupportInitialize)nudDiscountPercent).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)nudManualQty).BeginInit();
             SuspendLayout();
 
             // =================================================================
@@ -237,18 +243,18 @@ namespace MiniSupermarket.WinForms
 
             panelBarcodeBar.BackColor = Color.White;
             panelBarcodeBar.Dock = DockStyle.Top;
-            panelBarcodeBar.Height = 96;
+            panelBarcodeBar.Height = 112;
 
             lblBarcodePrompt.AutoSize = true;
             lblBarcodePrompt.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblBarcodePrompt.Location = new Point(12, 8);
             lblBarcodePrompt.Text = "Quét mã vạch (F2 + Enter):";
 
-            txtBarcode.Font = new Font("Segoe UI", 10.5F);
+            txtBarcode.Font = new Font("Segoe UI", 10F);
             txtBarcode.Location = new Point(12, 28);
             txtBarcode.Name = "txtBarcode";
             txtBarcode.PlaceholderText = "VD: 893456789001...";
-            txtBarcode.Size = new Size(210, 26);
+            txtBarcode.Size = new Size(205, 25);
             txtBarcode.KeyDown += txtBarcode_KeyDown;
 
             btnAddBarcode.BackColor = Color.FromArgb(37, 99, 235);
@@ -257,24 +263,67 @@ namespace MiniSupermarket.WinForms
             btnAddBarcode.FlatStyle = FlatStyle.Flat;
             btnAddBarcode.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnAddBarcode.ForeColor = Color.White;
-            btnAddBarcode.Location = new Point(228, 27);
-            btnAddBarcode.Size = new Size(92, 28);
+            btnAddBarcode.Location = new Point(223, 27);
+            btnAddBarcode.Size = new Size(92, 27);
             btnAddBarcode.Text = "+ Thêm mã";
             btnAddBarcode.UseVisualStyleBackColor = false;
             btnAddBarcode.Click += btnAddBarcode_Click;
 
             lblQuickSearch.AutoSize = true;
             lblQuickSearch.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            lblQuickSearch.Location = new Point(335, 8);
-            lblQuickSearch.Text = "Tìm nhanh SP theo tên/mã vạch:";
+            lblQuickSearch.Location = new Point(330, 8);
+            lblQuickSearch.Text = "Lọc nhanh bảng SP bên dưới:";
 
-            txtQuickSearch.Font = new Font("Segoe UI", 10.5F);
-            txtQuickSearch.Location = new Point(335, 28);
+            txtQuickSearch.Font = new Font("Segoe UI", 10F);
+            txtQuickSearch.Location = new Point(330, 28);
             txtQuickSearch.Name = "txtQuickSearch";
             txtQuickSearch.PlaceholderText = "Gõ tên SP (VD: Coca, Sữa, Mì)...";
-            txtQuickSearch.Size = new Size(275, 26);
+            txtQuickSearch.Size = new Size(280, 25);
             txtQuickSearch.TextChanged += txtQuickSearch_TextChanged;
 
+            // Hàng 2: Chọn sản phẩm thủ công bằng ComboBox + Số lượng
+            lblManualSelect.AutoSize = true;
+            lblManualSelect.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblManualSelect.Location = new Point(12, 72);
+            lblManualSelect.Text = "Chọn SP thủ công:";
+
+            cboManualProduct.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboManualProduct.Font = new Font("Segoe UI", 9.5F);
+            cboManualProduct.Location = new Point(130, 68);
+            cboManualProduct.Name = "cboManualProduct";
+            cboManualProduct.Size = new Size(275, 24);
+
+            lblManualQty.AutoSize = true;
+            lblManualQty.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            lblManualQty.Location = new Point(414, 72);
+            lblManualQty.Text = "SL:";
+
+            nudManualQty.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            nudManualQty.Location = new Point(440, 68);
+            nudManualQty.Maximum = 999;
+            nudManualQty.Minimum = 1;
+            nudManualQty.Name = "nudManualQty";
+            nudManualQty.Size = new Size(56, 24);
+            nudManualQty.Value = 1;
+
+            btnAddManual.BackColor = Color.FromArgb(22, 163, 74);
+            btnAddManual.Cursor = Cursors.Hand;
+            btnAddManual.FlatAppearance.BorderSize = 0;
+            btnAddManual.FlatStyle = FlatStyle.Flat;
+            btnAddManual.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnAddManual.ForeColor = Color.White;
+            btnAddManual.Location = new Point(504, 67);
+            btnAddManual.Name = "btnAddManual";
+            btnAddManual.Size = new Size(106, 27);
+            btnAddManual.Text = "+ Chọn vào giỏ";
+            btnAddManual.UseVisualStyleBackColor = false;
+            btnAddManual.Click += btnAddManual_Click;
+
+            panelBarcodeBar.Controls.Add(btnAddManual);
+            panelBarcodeBar.Controls.Add(nudManualQty);
+            panelBarcodeBar.Controls.Add(lblManualQty);
+            panelBarcodeBar.Controls.Add(cboManualProduct);
+            panelBarcodeBar.Controls.Add(lblManualSelect);
             panelBarcodeBar.Controls.Add(txtQuickSearch);
             panelBarcodeBar.Controls.Add(lblQuickSearch);
             panelBarcodeBar.Controls.Add(btnAddBarcode);
@@ -391,6 +440,7 @@ namespace MiniSupermarket.WinForms
             ((System.ComponentModel.ISupportInitialize)dgvQuickProducts).EndInit();
             ((System.ComponentModel.ISupportInitialize)dgvCart).EndInit();
             ((System.ComponentModel.ISupportInitialize)nudDiscountPercent).EndInit();
+            ((System.ComponentModel.ISupportInitialize)nudManualQty).EndInit();
             ResumeLayout(false);
         }
 
@@ -418,6 +468,11 @@ namespace MiniSupermarket.WinForms
         private Button btnAddBarcode = null!;
         private Label lblQuickSearch = null!;
         private TextBox txtQuickSearch = null!;
+        private Label lblManualSelect = null!;
+        private ComboBox cboManualProduct = null!;
+        private Label lblManualQty = null!;
+        private NumericUpDown nudManualQty = null!;
+        private Button btnAddManual = null!;
         private DataGridView dgvQuickProducts = null!;
         private Panel panelCartActions = null!;
         private Label lblCartHeading = null!;

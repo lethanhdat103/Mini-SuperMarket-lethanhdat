@@ -123,6 +123,7 @@ namespace MiniSupermarket.WinForms
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(260, 25);
             lblTitle.Text = "BÀN LÀM VIỆC HỆ THỐNG";
+            lblTitle.UseMnemonic = false;
 
             // lblUserInfo (Sát bên phải phía trên)
             lblUserInfo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -200,6 +201,7 @@ namespace MiniSupermarket.WinForms
             btn.Size = new Size(230, 45);
             btn.Text = text;
             btn.TextAlign = ContentAlignment.MiddleLeft;
+            btn.UseMnemonic = false;
             btn.UseVisualStyleBackColor = false;
             btn.Click += clickHandler;
         }

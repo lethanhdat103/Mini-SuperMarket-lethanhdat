@@ -58,6 +58,16 @@ namespace MiniSupermarket.WinForms
             {
                 _allProducts = await ApiClientService.Client.GetFromJsonAsync<List<ProductDto>>("products") ?? new List<ProductDto>();
                 BindQuickProducts(txtQuickSearch.Text.Trim());
+
+                // Đổ danh sách vào ComboBox chọn sản phẩm thủ công
+                var manualItems = _allProducts.Select(p => new ManualProductItem
+                {
+                    Product = p,
+                    DisplayText = $"{p.ProductName} — {p.Price:N0}đ (Tồn: {p.StockQuantity})"
+                }).ToList();
+
+                cboManualProduct.DisplayMember = "DisplayText";
+                cboManualProduct.DataSource = manualItems;
             }
             catch
             {
@@ -87,7 +97,22 @@ namespace MiniSupermarket.WinForms
         {
             if (e.RowIndex >= 0 && dgvQuickProducts.Rows[e.RowIndex].DataBoundItem is ProductDto prod)
             {
-                AddProductToCart(prod);
+                AddProductToCart(prod, 1);
+            }
+        }
+
+        // Thêm sản phẩm đã chọn thủ công từ ComboBox + Số lượng
+        private void btnAddManual_Click(object? sender, EventArgs e)
+        {
+            if (cboManualProduct.SelectedItem is ManualProductItem selected)
+            {
+                int qty = (int)nudManualQty.Value;
+                AddProductToCart(selected.Product, qty);
+                nudManualQty.Value = 1;
+            }
+            else
+            {
+                MessageBox.Show("Vui lòng chọn một sản phẩm!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
@@ -141,10 +166,10 @@ namespace MiniSupermarket.WinForms
             }
         }
 
-        private void AddProductToCart(ProductDto product)
+        private void AddProductToCart(ProductDto product, int quantityToAdd = 1)
         {
             var existingItem = _cart.FirstOrDefault(c => c.ProductId == product.ProductId);
-            int desiredQty = (existingItem?.Quantity ?? 0) + 1;
+            int desiredQty = (existingItem?.Quantity ?? 0) + quantityToAdd;
             if (desiredQty > product.StockQuantity)
             {
                 MessageBox.Show($"Sản phẩm '{product.ProductName}' chỉ còn {product.StockQuantity} trong kho!", "Cảnh báo tồn kho", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -153,7 +178,7 @@ namespace MiniSupermarket.WinForms
 
             if (existingItem != null)
             {
-                existingItem.Quantity++;
+                existingItem.Quantity += quantityToAdd;
             }
             else
             {
@@ -162,7 +187,7 @@ namespace MiniSupermarket.WinForms
                     ProductId = product.ProductId,
                     ProductName = product.ProductName,
                     UnitPrice = product.Price,
-                    Quantity = 1,
+                    Quantity = quantityToAdd,
                     MaxStock = product.StockQuantity
                 });
             }
@@ -567,6 +592,12 @@ namespace MiniSupermarket.WinForms
                 e.SuppressKeyPress = true;
             }
         }
+    }
+
+    public class ManualProductItem
+    {
+        public ProductDto Product { get; set; } = null!;
+        public string DisplayText { get; set; } = string.Empty;
     }
 
     public class CartItemDto
