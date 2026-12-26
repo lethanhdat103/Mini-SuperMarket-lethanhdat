@@ -56,9 +56,9 @@ namespace MiniSupermarket.API.Controllers
             return Ok(result);
         }
 
-        // 4. CREATE: Chỉ Admin mới được thêm mới khách hàng vào SQL Server (POST /api/customers)
+        // 4. CREATE: Admin & Cashier được thêm mới khách hàng thành viên tại quầy POS (POST /api/customers)
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Cashier")]
         public async Task<IActionResult> Create([FromBody] Customer newCustomer)
         {
             if (!ModelState.IsValid)
@@ -79,9 +79,9 @@ namespace MiniSupermarket.API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = newCustomer.CustomerId }, newCustomer);
         }
 
-        // 5. UPDATE: Chỉ Admin mới được cập nhật khách hàng trong SQL Server (PUT /api/customers/{id})
+        // 5. UPDATE: Admin & Cashier được cập nhật thông tin khách hàng thành viên (PUT /api/customers/{id})
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Cashier")]
         public async Task<IActionResult> Update(int id, [FromBody] Customer updateCustomer)
         {
             var customer = await _context.Customers.FindAsync(id);

@@ -5,7 +5,6 @@ namespace MiniSupermarket.WinForms
 {
     public partial class FormLogin : Form
     {
-        // Khởi tạo HttpClient trỏ đến địa chỉ của Web API Backend (Port HTTPS: 7174)
         private static readonly HttpClient _client = new HttpClient
         {
             BaseAddress = new Uri(ApiClientService.BaseApiUrl)
@@ -22,7 +21,6 @@ namespace MiniSupermarket.WinForms
             string username = txtUser.Text.Trim();
             string password = txtPass.Text.Trim();
 
-            // Kiểm tra ràng buộc cơ bản phía Client
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
                 MessageBox.Show("Vui lòng nhập đầy đủ tài khoản và mật khẩu!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -32,44 +30,63 @@ namespace MiniSupermarket.WinForms
             btnLogin.Enabled = false;
             try
             {
-                // Đóng gói dữ liệu gửi lên endpoint POST /api/auth/login
                 var loginData = new { Username = username, Password = password };
                 var response = await _client.PostAsJsonAsync("auth/login", loginData);
 
                 if (response.IsSuccessStatusCode)
                 {
-                    // Đọc chuỗi JSON trả về từ Server khi đăng nhập thành công
                     var jsonString = await response.Content.ReadAsStringAsync();
                     using var doc = JsonDocument.Parse(jsonString);
 
-                    // Trích xuất Token và Role lưu vào lớp tĩnh SessionManager dùng chung toàn ứng dụng
                     SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
                     SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
-                    SessionManager.CurrentUsername = username;
+                    SessionManager.CurrentUsername = doc.RootElement.TryGetProperty("username", out var uProp)
+                        ? (uProp.GetString() ?? username)
+                        : username;
+                    SessionManager.CurrentFullName = doc.RootElement.TryGetProperty("fullName", out var fProp)
+                        ? (fProp.GetString() ?? username)
+                        : username;
 
-                    MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(
+                        $"Đăng nhập thành công!\nNhân viên: {SessionManager.CurrentFullName}\nVai trò: {SessionManager.CurrentRole}",
+                        "Thông báo",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
 
-                    // Mở Form quản lý chính (FormCategoryManagement) và ẩn Form đăng nhập đi
-                    using FormCategoryManagement mainForm = new FormCategoryManagement();
+                    // Mở khung điều phối trung tâm FormMainShell (Single-Form Architecture Buổi 4)
+                    using FormMainShell mainShell = new FormMainShell();
                     this.Hide();
-                    var result = mainForm.ShowDialog();
+                    var result = mainShell.ShowDialog();
 
                     if (result == DialogResult.Retry)
                     {
-                        // Người dùng bấm Đăng xuất -> quay lại màn hình đăng nhập để đổi tài khoản
+                        // Người dùng bấm Đăng xuất -> quay lại màn hình đăng nhập
                         SessionManager.Clear();
                         txtPass.Text = string.Empty;
                         this.Show();
                         txtUser.Focus();
+                        txtUser.SelectAll();
                     }
                     else
                     {
-                        this.Close(); // Đóng hẳn ứng dụng khi form chính tắt
+                        this.Close();
                     }
                 }
                 else
                 {
-                    MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    string errMsg = "Sai tài khoản hoặc mật khẩu!";
+                    try
+                    {
+                        var body = await response.Content.ReadAsStringAsync();
+                        using var errDoc = JsonDocument.Parse(body);
+                        if (errDoc.RootElement.TryGetProperty("message", out var msgProp))
+                        {
+                            errMsg = msgProp.GetString() ?? errMsg;
+                        }
+                    }
+                    catch { }
+
+                    MessageBox.Show(errMsg, "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             catch (Exception ex)

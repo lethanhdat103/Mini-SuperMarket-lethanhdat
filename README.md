@@ -2,85 +2,72 @@
 
 > **Môn học:** Lập trình Ứng dụng .NET Core (Mã môn: 229162)  
 > **Đề tài:** Phát triển Phần mềm POS Bán hàng và Quản lý Danh mục Hàng hóa — Cửa hàng Bách hóa Xanh An Phước  
-> **Tiến độ đã hoàn thành:**
+> **Tiến độ các buổi thực hành:**
 > - **Buổi 1 (`buoi-1`):** RESTful Web API (In-Memory) & WinForms Client (CRUD & Tìm kiếm: Nhóm hàng, Vai trò, Khách hàng).
-> - **Buổi 2 (`buoi-2`):** Bảo mật & Phân quyền JWT (`AuthController`, Swagger Authorize, phân quyền `Admin` / `Cashier`, Data Annotations, `FormLogin`, `SessionManager`).
-> - **Buổi 3 + Phụ lục 6 thực thể (`buoi-3`):** Tích hợp **SQL Server & Entity Framework Core Code-First** đầy đủ **6 bảng chuẩn 3NF** (`Users`, `Categories`, `Products`, `Customers`, `Orders`, `OrderDetails`), 5 chỉ mục duy nhất (Unique Index), Data Seeding toàn diện (>= 15 dòng/bảng), API `GET /api/products/with-category`, cảnh báo tồn kho `IsLowStock` và giao diện `FormProductManagement`.
+> - **Buổi 2 (`buoi-2`):** Bảo mật & Phân quyền JWT (`AuthController`, Swagger Authorize, Data Annotations, `FormLogin`, `SessionManager`).
+> - **Buổi 3 (`buoi-3`):** Tích hợp **SQL Server & Entity Framework Core Code-First** đủ **6 bảng chuẩn 3NF** (`Users`, `Categories`, `Products`, `Customers`, `Orders`, `OrderDetails`), 5 Unique Index, Data Seeding toàn diện (>= 15 dòng/bảng), `GET /api/products/with-category`, `IsLowStock`.
+> - **Buổi 4 (`buoi-4`):** Thiết kế kiến trúc **Single-Form Shell (`FormMainShell`)** gồm `panelSidebar` + `panelTopHeader` + `panelMainContent`, nhúng động các Form con (`FormPOS`, `FormCategoryManagement`, `FormProductManagement`, `FormCustomerManagement`, `FormUserManagement`, `FormQuickReport`), **phân quyền 2 lớp (RBAC)** cho 3 vai trò **Admin / Cashier / Warehouse**, `UsersController` & `OrdersController` (Checkout Transaction + Báo cáo doanh thu nhanh).
 
 ---
 
-## 🗄️ 1. Mô hình Cơ sở dữ liệu 6 bảng chuẩn 3NF & Data Seeding
+## 🖥️ 1. Kiến trúc Single-Form Shell (`FormMainShell`) — Buổi 4
 
-| Bảng SQL Server | Model C# | Unique Index | Số dòng Data Seeding |
-| :--- | :--- | :--- | :-: |
-| `dbo.Users` | `Models/User.cs` | `Username` | **15** nhân viên (Admin, Cashier, Warehouse, 1 tài khoản khóa) |
-| `dbo.Categories` | `Models/Category.cs` | `CategoryName` | **15** nhóm hàng siêu thị |
-| `dbo.Products` | `Models/Product.cs` (+ `IsLowStock`) | `Barcode` | **20** sản phẩm thiết yếu |
-| `dbo.Customers` | `Models/Customer.cs` | `PhoneNumber` | **15** khách hàng thân thiết |
-| `dbo.Orders` | `Models/Order.cs` | `OrderCode` | **15** hóa đơn bán lẻ POS |
-| `dbo.OrderDetails` | `Models/OrderDetail.cs` | — | **18** dòng chi tiết hóa đơn |
+Ứng dụng WinForms vận hành tập trung trên **1 khung cửa sổ chính 1280×720**:
+- **`panelSidebar` (`Dock = Left`, `Width = 230`, nền xanh đen `#181E30`):** Logo, 6 nút Flat Menu (`btnPOS`, `btnCategory`, `btnProduct`, `btnCustomer`, `btnReports`, `btnUserManage`) có hiệu ứng `HighlightActiveButton` và chân trang `panelUserFooter` chứa nút **Đăng xuất (`btnLogout`)**.
+- **`panelTopHeader` (`Dock = Top`, `Height = 60`, nền trắng):** Tiêu đề màn hình đồng bộ (`lblTitle`), thông tin nhân viên & vai trò (`lblUserInfo`) và đồng hồ ca trực thời gian thực (`lblClock`).
+- **`panelMainContent` (`Dock = Fill`, nền `#F4F5F7`):** Vùng nhúng động Form con (`TopLevel = false`, `FormBorderStyle = None`, `Dock = Fill`), tự động đóng & giải phóng Form cũ (`_activeForm?.Close()` & `Dispose()`) để tránh rò rỉ bộ nhớ.
 
----
-
-## 📂 2. Cấu trúc Solution
-
-```text
-Mini-SuperMarket-lethanhdat/
-├── MiniSupermarket.API/                # ASP.NET Core Web API (.NET 8)
-│   ├── Data/SupermarketDbContext.cs    # 6 DbSet, 5 Unique Index, Data Seeding 6 bảng
-│   ├── Migrations/                     # EF Core Migrations (InitialCreateDatabase, InitFullDatabaseWithSeedData)
-│   ├── Models/                         # User, Category, Product (+ IsLowStock), Customer, Order, OrderDetail, Role
-│   ├── Controllers/
-│   │   ├── AuthController.cs           # Đăng nhập từ bảng Users SQL Server (+ tài khoản mẫu) & cấp JWT
-│   │   ├── CategoriesController.cs     # CRUD & Search EF Core (+ JWT, Admin/Cashier)
-│   │   ├── ProductsController.cs       # CRUD, Barcode, Search/Filter, GET /api/products/with-category (Eager Loading)
-│   │   ├── CustomersController.cs      # CRUD & Search EF Core (+ kiểm tra trùng SĐT, JWT)
-│   │   └── RolesController.cs          # CRUD & Search Vai trò (+ JWT)
-│   ├── appsettings.json                # ConnectionStrings (.\SQLEXPRESS) & JwtSettings
-│   └── Program.cs                      # AddDbContext, JwtBearer, Swagger Authorize
-│
-└── MiniSupermarket.WinForms/           # Windows Forms Client (.NET 8)
-    ├── SessionManager.cs               # JwtToken, CurrentRole, ApiClientService
-    ├── FormLogin.cs                    # Đăng nhập (hỗ trợ cả tài khoản trong bảng Users)
-    ├── FormCategoryManagement.cs       # QL Nhóm hàng + điều hướng sang Sản phẩm / Khách hàng / Vai trò / Đăng xuất
-    ├── FormProductManagement.cs        # QL Sản phẩm (ComboBox nhóm hàng, tìm theo tên/mã vạch, lọc nhóm, IsLowStock)
-    ├── FormCustomerManagement.cs       # QL Khách hàng (đồng bộ SQL Server, phân quyền)
-    └── FormRoleManagement.cs           # QL Vai trò
-```
+### Danh sách các Form con động
+| Form con | Vai trò được phép | Chức năng chính |
+| :--- | :--- | :--- |
+| **`FormPOS`** | `Admin`, `Cashier` | Bố cục 65%–35%: quét mã vạch (Enter/F2), kiểm tra tồn kho, tra cứu SĐT thành viên (F3), tính tiền thừa tự động, thanh toán Transaction (F9), hủy giỏ hàng (Esc), cảnh báo nếu rời quầy khi giỏ chưa thanh toán |
+| **`FormCategoryManagement`** | `Admin`, `Warehouse` | CRUD & tìm kiếm 15 nhóm hàng đồng bộ SQL Server |
+| **`FormProductManagement`** | `Admin`, `Warehouse` | CRUD sản phẩm, ComboBox nhóm hàng, lọc theo nhóm, tìm theo tên/mã vạch, cột cảnh báo `IsLowStock` |
+| **`FormCustomerManagement`** | `Admin`, `Cashier` | Xem/Tìm kiếm/Thêm/Sửa khách hàng thành viên; chỉ `Admin` được Xóa |
+| **`FormQuickReport`** *(Mở rộng Buổi 4)* | Chỉ `Admin` | Chọn ngày / tổng hợp toàn bộ; 3 thẻ KPI màu (`lblTotalOrders`, `lblTotalRevenue`, `lblBestSeller`) + bảng hóa đơn từ SQL Server; bảo vệ **2 lớp** (ẩn nút + chặn logic trong `btnReports_Click`) |
+| **`FormUserManagement`** | Chỉ `Admin` | Quản lý danh sách nhân viên (`dbo.Users`), tạo tài khoản mới, đặt lại mật khẩu, Khóa/Mở khóa (`IsActive`), xuất CSV |
 
 ---
 
-## 🔐 3. Tài khoản đăng nhập & Phân quyền
+## 🔐 2. Bảng Phân quyền 3 Vai trò (RBAC) & Bộ 15 Tài khoản Kiểm thử
 
-* **Tài khoản trong bảng `dbo.Users` (SQL Server):**
-  * `admin` / `admin@123` (`Admin`) hoặc `manager01` / `manager@123` (`Admin`)
-  * `cashier01` .. `cashier09` / `cashier@123` (`Cashier`)
-  * `warehouse01` .. `warehouse03` / `wh@123` (`Warehouse`)
-  * `staff_lock` / `lock@123` (`IsActive = false` → bị từ chối đăng nhập `401`)
-* **Tài khoản mẫu nhanh (tương thích Buổi 2):** `admin` / `123456` (`Admin`), `cashier` / `123456` (`Cashier`).
-* **Phân quyền:** `Admin` có toàn quyền Thêm / Sửa / Xóa; `Cashier` chỉ được Xem, Tìm kiếm, Tra cứu mã vạch và `staff-pos`.
+| Vai trò | Màn hình mặc định sau Login | Menu hiển thị trên Sidebar | Quyền bị chặn tuyệt đối (2 lớp Client + API) |
+| :--- | :--- | :--- | :--- |
+| **Admin** | `FormCategoryManagement` | Đủ cả **6 nút** (`POS`, `Danh mục`, `Sản phẩm`, `Khách hàng`, `Báo cáo`, `Tài khoản`) | Không bị chặn (Toàn quyền hệ thống) |
+| **Cashier** | `FormPOS` | Chỉ **2 nút** (`Bán hàng POS`, `Khách hàng`) | Quản lý kho/danh mục, sửa sản phẩm, xóa khách hàng, xem báo cáo doanh thu, quản trị tài khoản |
+| **Warehouse** | `FormProductManagement` | Chỉ **2 nút** (`Quản lý Danh mục`, `Quản lý Sản phẩm`) | Bán hàng POS (`checkout`), quản lý khách hàng, xem báo cáo doanh thu, quản trị tài khoản |
+
+### Bộ tài khoản kiểm thử nhanh (mật khẩu `123456`)
+- **Admin:** `admin01`, `admin02`, `admin_backup`, `supervisor` *(hoặc `admin` / `admin@123` trong `dbo.Users`)*
+- **Cashier:** `cashier01` .. `cashier06` *(hoặc `cashier01` / `cashier@123`)*
+- **Warehouse:** `ware01` .. `ware05` *(hoặc `warehouse01` / `wh@123`)*
+- **Tài khoản bị khóa:** `staff_lock` / `lock@123` → bị API từ chối `401`.
 
 ---
 
-## 🚀 4. Cách chạy & Kiểm chứng nhanh
+## 🗄️ 3. Cơ sở dữ liệu 6 bảng chuẩn 3NF (`LeThanhDat_BachHoaXanhAnPhuocDb`)
 
-1. **Tạo/Cập nhật CSDL trên SQL Server Express (`.\SQLEXPRESS`):**
-   Trong *Package Manager Console* (Default project = `MiniSupermarket.API`), chạy:
-   ```powershell
-   Update-Database
-   ```
-2. **Kiểm chứng số dòng trên SSMS** (kết nối `.\SQLEXPRESS`, tích ☑ **Trust Server Certificate**, chọn DB `LeThanhDat_BachHoaXanhAnPhuocDb`):
-   ```sql
-   SELECT COUNT(*) AS Categories   FROM dbo.Categories;   -- 15
-   SELECT COUNT(*) AS Products     FROM dbo.Products;     -- 20
-   SELECT COUNT(*) AS Customers    FROM dbo.Customers;    -- 15
-   SELECT COUNT(*) AS Users        FROM dbo.Users;        -- 15
-   SELECT COUNT(*) AS Orders       FROM dbo.Orders;       -- 15
-   SELECT COUNT(*) AS OrderDetails FROM dbo.OrderDetails; -- 18
-   ```
-3. **Chạy đồng thời 2 project trên Visual Studio 2022 (`F5`):**
-   * Swagger UI: `https://localhost:7174/swagger` (thử thêm `GET /api/products/with-category` và `GET /api/products/barcode/893456789001`).
-   * WinForms: Đăng nhập tại `FormLogin` → bấm **Mở QL Sản phẩm** / **Mở QL Khách hàng** để kiểm thử đầy đủ.
+| Bảng SQL Server | Unique Index | Data Seeding |
+| :--- | :--- | :-: |
+| `dbo.Users` | `Username` | 15 |
+| `dbo.Categories` | `CategoryName` | 15 |
+| `dbo.Products` | `Barcode` | 20 |
+| `dbo.Customers` | `PhoneNumber` | 15 |
+| `dbo.Orders` | `OrderCode` | 15 |
+| `dbo.OrderDetails` | FK `OrderId`, `ProductId` | 18 |
+
+---
+
+## 🚀 4. Hướng dẫn Chạy & Kiểm thử
+
+1. **Cập nhật CSDL SQL Server Express (`.\SQLEXPRESS`):** Trong *Package Manager Console* (Default project = `MiniSupermarket.API`), chạy `Update-Database`.
+2. **Chạy song song 2 project trên Visual Studio 2022 (`F5`):**
+   - `MiniSupermarket.API` → Swagger UI: `https://localhost:7174/swagger`
+   - `MiniSupermarket.WinForms` → Mở `FormLogin` → vào `FormMainShell`
+3. **Kịch bản kiểm thử 3 vai trò:**
+   - Đăng nhập `cashier01` / `123456` → vào thẳng **POS**, Sidebar chỉ hiện **POS** & **Khách hàng**. Thử gõ mã vạch `893456789001` nhấn Enter → bấm **THANH TOÁN (F9)**.
+   - Bấm **Đăng xuất** → đăng nhập `ware01` / `123456` → vào thẳng **Sản phẩm**, Sidebar chỉ hiện **Danh mục** & **Sản phẩm**.
+   - Bấm **Đăng xuất** → đăng nhập `admin01` / `123456` → hiện đủ **6 nút**, mở **Báo cáo Doanh thu** (`FormQuickReport`) và **Quản trị Tài khoản** (`FormUserManagement`).
 
 ---
 

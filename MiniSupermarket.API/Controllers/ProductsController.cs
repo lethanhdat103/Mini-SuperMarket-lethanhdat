@@ -8,7 +8,7 @@ namespace MiniSupermarket.API.Controllers
 {
     [Route("api/[controller]")] // Định tuyến cơ sở: /api/products
     [ApiController]
-    [Authorize(Roles = "Admin,Cashier")] // Admin & Cashier được xem, tra cứu mã vạch và lọc sản phẩm
+    [Authorize(Roles = "Admin,Cashier,Warehouse")] // Admin, Cashier & Warehouse được xem, tra cứu mã vạch và lọc sản phẩm
     public class ProductsController : ControllerBase
     {
         private readonly SupermarketDbContext _context;
@@ -178,9 +178,9 @@ namespace MiniSupermarket.API.Controllers
             return Ok(result);
         }
 
-        // 5. CREATE: Chỉ Admin mới được thêm mới sản phẩm (POST /api/products)
+        // 5. CREATE: Admin & Warehouse được thêm mới sản phẩm (POST /api/products)
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Create([FromBody] Product newProduct)
         {
             if (!ModelState.IsValid)
@@ -209,9 +209,9 @@ namespace MiniSupermarket.API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = newProduct.ProductId }, newProduct);
         }
 
-        // 6. UPDATE: Chỉ Admin mới được cập nhật sản phẩm (PUT /api/products/{id})
+        // 6. UPDATE: Admin & Warehouse được cập nhật sản phẩm (PUT /api/products/{id})
         [HttpPut("{id:int}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Update(int id, [FromBody] Product updateProduct)
         {
             var product = await _context.Products.FindAsync(id);
@@ -241,9 +241,9 @@ namespace MiniSupermarket.API.Controllers
             return NoContent();
         }
 
-        // 7. DELETE: Chỉ Admin mới được xóa sản phẩm (DELETE /api/products/{id})
+        // 7. DELETE: Admin & Warehouse được xóa sản phẩm (DELETE /api/products/{id})
         [HttpDelete("{id:int}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Delete(int id)
         {
             var product = await _context.Products.FindAsync(id);

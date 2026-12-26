@@ -4,28 +4,27 @@ using System.Text.Json;
 
 namespace MiniSupermarket.WinForms
 {
-    // Lớp tĩnh lưu trữ phiên làm việc (Token & Vai trò) dùng chung cho toàn bộ các Form
+    // Lớp tĩnh lưu trữ phiên làm việc (Token, Username, FullName & Vai trò) dùng chung toàn ứng dụng
     public static class SessionManager
     {
-        // Lưu trữ JWT Token nhận từ Server sau khi đăng nhập thành công
         public static string JwtToken { get; set; } = string.Empty;
-
-        // Lưu trữ vai trò người dùng (Admin / Cashier) để phân quyền giao diện
+        public static string CurrentUsername { get; set; } = string.Empty;
+        public static string CurrentFullName { get; set; } = string.Empty;
         public static string CurrentRole { get; set; } = string.Empty;
 
-        // Lưu trữ tên đăng nhập hiện tại
-        public static string CurrentUsername { get; set; } = string.Empty;
+        public static bool IsLoggedIn => !string.IsNullOrEmpty(JwtToken);
 
-        // Xóa phiên làm việc khi đăng xuất
         public static void Clear()
         {
             JwtToken = string.Empty;
-            CurrentRole = string.Empty;
             CurrentUsername = string.Empty;
+            CurrentFullName = string.Empty;
+            CurrentRole = string.Empty;
+            ApiClientService.ClearAuthorizationHeader();
         }
     }
 
-    // Lớp dịch vụ hỗ trợ gọi API đăng nhập và gọi dữ liệu có gắn kèm Bearer Token
+    // Lớp dịch vụ hỗ trợ gọi API đăng nhập và cung cấp HttpClient đã gắn sẵn Bearer Token
     public static class ApiClientService
     {
         // Cổng HTTPS khớp với MiniSupermarket.API/Properties/launchSettings.json (7174)
@@ -35,6 +34,29 @@ namespace MiniSupermarket.WinForms
         {
             BaseAddress = new Uri(BaseApiUrl)
         };
+
+        // Thuộc tính dùng chung cho tất cả Form con (tự động đồng bộ Bearer Token mới nhất)
+        public static HttpClient Client
+        {
+            get
+            {
+                if (!string.IsNullOrEmpty(SessionManager.JwtToken))
+                {
+                    _client.DefaultRequestHeaders.Authorization =
+                        new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+                }
+                else
+                {
+                    _client.DefaultRequestHeaders.Authorization = null;
+                }
+                return _client;
+            }
+        }
+
+        public static void ClearAuthorizationHeader()
+        {
+            _client.DefaultRequestHeaders.Authorization = null;
+        }
 
         // Hàm gọi API đăng nhập lấy Token
         public static async Task<bool> LoginAsync(string username, string password)
@@ -47,7 +69,12 @@ namespace MiniSupermarket.WinForms
                 using var doc = JsonDocument.Parse(jsonString);
                 SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
                 SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
-                SessionManager.CurrentUsername = username;
+                SessionManager.CurrentUsername = doc.RootElement.TryGetProperty("username", out var uProp)
+                    ? (uProp.GetString() ?? username)
+                    : username;
+                SessionManager.CurrentFullName = doc.RootElement.TryGetProperty("fullName", out var fProp)
+                    ? (fProp.GetString() ?? username)
+                    : username;
                 return true;
             }
             return false;
@@ -56,13 +83,7 @@ namespace MiniSupermarket.WinForms
         // Hàm gọi API lấy dữ liệu có gắn kèm Bearer Token bảo mật
         public static async Task<string> GetDataWithTokenAsync(string endpoint)
         {
-            using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
-            if (!string.IsNullOrEmpty(SessionManager.JwtToken))
-            {
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
-            }
-
-            var response = await _client.SendAsync(request);
+            var response = await Client.GetAsync(endpoint);
             if (response.IsSuccessStatusCode)
             {
                 return await response.Content.ReadAsStringAsync();

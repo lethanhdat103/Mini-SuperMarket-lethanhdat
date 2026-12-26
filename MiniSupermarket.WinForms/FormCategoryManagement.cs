@@ -31,15 +31,25 @@ namespace MiniSupermarket.WinForms
         // Sự kiện Form vừa mở: Phân quyền giao diện và tự động tải danh sách nhóm hàng từ API
         private async void FormCategoryManagement_Load(object? sender, EventArgs e)
         {
-            // Phân quyền giao diện: Chỉ Admin mới được Thêm / Sửa / Xóa nhóm hàng
-            if (SessionManager.CurrentRole != "Admin")
+            // Khi được nhúng trong FormMainShell thì ẩn các nút điều hướng rời rạc cũ
+            if (!this.TopLevel)
+            {
+                btnOpenProducts.Visible = false;
+                btnOpenCustomers.Visible = false;
+                btnOpenRoles.Visible = false;
+                btnLogout.Visible = false;
+            }
+
+            // Phân quyền giao diện (Buổi 4): Admin & Warehouse được Thêm / Sửa / Xóa nhóm hàng
+            bool canManageCategories = SessionManager.CurrentRole == "Admin" || SessionManager.CurrentRole == "Warehouse";
+            if (!canManageCategories)
             {
                 btnAdd.Enabled = false;
-                btnAdd.Text = "Thêm (Admin)";
+                btnAdd.Text = "Thêm (Admin/Kho)";
                 btnUpdate.Enabled = false;
-                btnUpdate.Text = "Sửa (Admin)";
+                btnUpdate.Text = "Sửa (Admin/Kho)";
                 btnDelete.Enabled = false;
-                btnDelete.Text = "Xóa (Admin)";
+                btnDelete.Text = "Xóa (Admin/Kho)";
                 txtCategoryName.ReadOnly = true;
                 txtDescription.ReadOnly = true;
             }

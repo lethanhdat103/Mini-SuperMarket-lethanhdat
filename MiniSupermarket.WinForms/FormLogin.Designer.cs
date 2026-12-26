@@ -51,7 +51,7 @@ namespace MiniSupermarket.WinForms
             // txtUser
             txtUser.Location = new Point(125, 92);
             txtUser.Name = "txtUser";
-            txtUser.PlaceholderText = "admin hoặc cashier";
+            txtUser.PlaceholderText = "admin01, cashier01 hoặc ware01";
             txtUser.Size = new Size(245, 23);
             txtUser.TabIndex = 0;
 
@@ -83,10 +83,10 @@ namespace MiniSupermarket.WinForms
             // lblHint
             lblHint.AutoSize = true;
             lblHint.ForeColor = Color.Gray;
-            lblHint.Location = new Point(40, 225);
+            lblHint.Location = new Point(25, 225);
             lblHint.Name = "lblHint";
-            lblHint.Size = new Size(330, 15);
-            lblHint.Text = "Tài khoản mẫu: admin / 123456  |  cashier / 123456";
+            lblHint.Size = new Size(370, 15);
+            lblHint.Text = "Mẫu (MK 123456): admin01 | cashier01 | ware01";
 
             // FormLogin
             AcceptButton = btnLogin;

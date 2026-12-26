@@ -31,15 +31,16 @@ namespace MiniSupermarket.WinForms
 
         private async void FormProductManagement_Load(object? sender, EventArgs e)
         {
-            // Phân quyền giao diện: Chỉ Admin mới được Thêm / Sửa / Xóa sản phẩm
-            if (SessionManager.CurrentRole != "Admin")
+            // Phân quyền giao diện (Buổi 4): Admin & Warehouse được Thêm / Sửa / Xóa sản phẩm
+            bool canManageProducts = SessionManager.CurrentRole == "Admin" || SessionManager.CurrentRole == "Warehouse";
+            if (!canManageProducts)
             {
                 btnAdd.Enabled = false;
-                btnAdd.Text = "Thêm (Admin)";
+                btnAdd.Text = "Thêm (Admin/Kho)";
                 btnUpdate.Enabled = false;
-                btnUpdate.Text = "Sửa (Admin)";
+                btnUpdate.Text = "Sửa (Admin/Kho)";
                 btnDelete.Enabled = false;
-                btnDelete.Text = "Xóa (Chỉ Admin)";
+                btnDelete.Text = "Xóa (Admin/Kho)";
                 txtBarcode.ReadOnly = true;
                 txtProductName.ReadOnly = true;
                 txtPrice.ReadOnly = true;

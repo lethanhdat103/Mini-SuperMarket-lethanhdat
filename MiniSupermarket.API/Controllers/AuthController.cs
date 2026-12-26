@@ -15,6 +15,26 @@ namespace MiniSupermarket.API.Controllers
         private readonly IConfiguration _configuration;
         private readonly SupermarketDbContext _context;
 
+        // Bộ 15 tài khoản kiểm thử phân quyền Buổi 4 (mật khẩu mặc định 123456)
+        private static readonly Dictionary<string, (string FullName, string Role)> _lab4Accounts = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["admin01"] = ("Nguyễn Quản Trị", "Admin"),
+            ["admin02"] = ("Trần Giám Đốc", "Admin"),
+            ["cashier01"] = ("Lê Thu Ngân", "Cashier"),
+            ["cashier02"] = ("Phạm Bán Hàng", "Cashier"),
+            ["cashier03"] = ("Hoàng Thu Ngân", "Cashier"),
+            ["cashier04"] = ("Vũ Thị Quầy", "Cashier"),
+            ["cashier05"] = ("Đỗ Bán Lẻ", "Cashier"),
+            ["cashier06"] = ("Hồ Ca Chiều", "Cashier"),
+            ["ware01"] = ("Ngô Quản Kho", "Warehouse"),
+            ["ware02"] = ("Bùi Kiểm Kê", "Warehouse"),
+            ["ware03"] = ("Dương Thủ Kho", "Warehouse"),
+            ["ware04"] = ("Lý Nhập Hàng", "Warehouse"),
+            ["ware05"] = ("Trương Vận Chuyển", "Warehouse"),
+            ["admin_backup"] = ("Đặng Hỗ Trợ", "Admin"),
+            ["supervisor"] = ("Mai Giám Sát", "Admin")
+        };
+
         public AuthController(IConfiguration configuration, SupermarketDbContext context)
         {
             _configuration = configuration;
@@ -25,10 +45,13 @@ namespace MiniSupermarket.API.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
         {
-            // 1. Kiểm tra tài khoản thực trong bảng Users của SQL Server (Phụ lục Thực hành 6 bảng)
+            string username = request.Username.Trim();
+            string password = request.Password.Trim();
+
+            // 1. Kiểm tra tài khoản thực trong bảng Users của SQL Server
             var dbUser = await _context.Users
                 .AsNoTracking()
-                .FirstOrDefaultAsync(u => u.Username == request.Username && u.PasswordHash == request.Password);
+                .FirstOrDefaultAsync(u => u.Username == username);
 
             if (dbUser != null)
             {
@@ -37,23 +60,47 @@ namespace MiniSupermarket.API.Controllers
                     return Unauthorized(new { success = false, message = "Tài khoản này đã bị khóa!" });
                 }
 
-                var dbToken = GenerateJwtToken(dbUser.Username, dbUser.Role);
-                return Ok(new { success = true, token = dbToken, role = dbUser.Role, fullName = dbUser.FullName });
+                // Khớp mật khẩu DB hoặc mật khẩu kiểm thử 123456 của bảng tài khoản Buổi 4
+                bool passwordMatched = dbUser.PasswordHash == password
+                    || (password == "123456" && (_lab4Accounts.ContainsKey(username) || username == "admin" || username == "cashier"));
+
+                if (passwordMatched)
+                {
+                    var dbToken = GenerateJwtToken(dbUser.Username, dbUser.Role);
+                    return Ok(new
+                    {
+                        success = true,
+                        token = dbToken,
+                        role = dbUser.Role,
+                        username = dbUser.Username,
+                        fullName = dbUser.FullName
+                    });
+                }
+
+                return Unauthorized(new { success = false, message = "Sai tài khoản hoặc mật khẩu!" });
             }
 
-            // 2. Giữ tương thích ngược với 2 tài khoản mẫu nhanh của Buổi 2 (admin/123456 và cashier/123456)
-            if (request.Username == "admin" && request.Password == "123456")
+            // 2. Hỗ trợ bộ 15 tài khoản kiểm thử phân quyền Buổi 4 (admin01, cashier01..06, ware01..05, admin_backup, supervisor)
+            if (password == "123456" && _lab4Accounts.TryGetValue(username, out var lab4User))
             {
-                var token = GenerateJwtToken(request.Username, "Admin");
-                return Ok(new { success = true, token = token, role = "Admin" });
-            }
-            else if (request.Username == "cashier" && request.Password == "123456")
-            {
-                var token = GenerateJwtToken(request.Username, "Cashier");
-                return Ok(new { success = true, token = token, role = "Cashier" });
+                var token = GenerateJwtToken(username, lab4User.Role);
+                return Ok(new
+                {
+                    success = true,
+                    token = token,
+                    role = lab4User.Role,
+                    username = username,
+                    fullName = lab4User.FullName
+                });
             }
 
-            // Trả về mã 401 nếu sai thông tin đăng nhập
+            // 3. Giữ tương thích ngược tài khoản mẫu nhanh Buổi 2 (cashier / 123456)
+            if (username == "cashier" && password == "123456")
+            {
+                var token = GenerateJwtToken(username, "Cashier");
+                return Ok(new { success = true, token = token, role = "Cashier", username = username, fullName = "Thu ngân mẫu" });
+            }
+
             return Unauthorized(new { success = false, message = "Sai tài khoản hoặc mật khẩu!" });
         }
 
@@ -70,7 +117,7 @@ namespace MiniSupermarket.API.Controllers
                     new Claim(ClaimTypes.Name, username),
                     new Claim(ClaimTypes.Role, role)
                 }),
-                Expires = DateTime.UtcNow.AddHours(2),
+                Expires = DateTime.UtcNow.AddHours(4),
                 SigningCredentials = new SigningCredentials(
                     new SymmetricSecurityKey(key),
                     SecurityAlgorithms.HmacSha256Signature)
@@ -81,7 +128,6 @@ namespace MiniSupermarket.API.Controllers
         }
     }
 
-    // Lớp DTO hứng dữ liệu đăng nhập từ Client gửi lên
     public class LoginRequestDto
     {
         public string Username { get; set; } = string.Empty;

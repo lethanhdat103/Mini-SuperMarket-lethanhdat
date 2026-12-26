@@ -35,20 +35,11 @@ namespace MiniSupermarket.WinForms
                 cboMembershipRank.SelectedIndex = 0;
             }
 
-            // Phân quyền giao diện: Chỉ Admin mới được Thêm / Sửa / Xóa khách hàng
+            // Phân quyền giao diện (Buổi 2 & Buổi 4): Admin & Cashier được Xem/Thêm/Sửa khách hàng; Chỉ Admin được Xóa
             if (SessionManager.CurrentRole != "Admin")
             {
-                btnAdd.Enabled = false;
-                btnAdd.Text = "Thêm (Admin)";
-                btnUpdate.Enabled = false;
-                btnUpdate.Text = "Sửa (Admin)";
                 btnDelete.Enabled = false;
                 btnDelete.Text = "Xóa (Chỉ Admin)";
-                txtCustomerName.ReadOnly = true;
-                txtPhoneNumber.ReadOnly = true;
-                txtAddress.ReadOnly = true;
-                txtRewardPoints.ReadOnly = true;
-                cboMembershipRank.Enabled = false;
             }
 
             // Hiển thị thông tin vai trò đang đăng nhập trên tiêu đề Form

@@ -8,7 +8,7 @@ namespace MiniSupermarket.API.Controllers
 {
     [Route("api/[controller]")] // Định tuyến cơ sở: /api/categories
     [ApiController]
-    [Authorize(Roles = "Admin,Cashier")] // Bắt buộc đăng nhập (Admin & Cashier được xem và tìm kiếm)
+    [Authorize(Roles = "Admin,Cashier,Warehouse")] // Admin, Cashier và Warehouse được xem và tìm kiếm
     public class CategoriesController : ControllerBase
     {
         private readonly SupermarketDbContext _context;
@@ -57,9 +57,9 @@ namespace MiniSupermarket.API.Controllers
             return Ok(result);
         }
 
-        // 4. CREATE: Chỉ Admin mới được thêm mới nhóm hàng vào Database (POST /api/categories)
+        // 4. CREATE: Admin & Warehouse được thêm mới nhóm hàng vào Database (POST /api/categories)
         [HttpPost]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Create([FromBody] Category newCat)
         {
             if (!ModelState.IsValid)
@@ -74,9 +74,9 @@ namespace MiniSupermarket.API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = newCat.CategoryId }, newCat);
         }
 
-        // 5. UPDATE: Chỉ Admin mới được cập nhật thông tin nhóm hàng vào Database (PUT /api/categories/{id})
+        // 5. UPDATE: Admin & Warehouse được cập nhật thông tin nhóm hàng vào Database (PUT /api/categories/{id})
         [HttpPut("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Update(int id, [FromBody] Category updateCat)
         {
             var cat = await _context.Categories.FindAsync(id);
@@ -91,9 +91,9 @@ namespace MiniSupermarket.API.Controllers
             return NoContent();
         }
 
-        // 6. DELETE: Chỉ Admin mới được xóa nhóm hàng khỏi Database (DELETE /api/categories/{id})
+        // 6. DELETE: Admin & Warehouse được xóa nhóm hàng khỏi Database (DELETE /api/categories/{id})
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = "Admin,Warehouse")]
         public async Task<IActionResult> Delete(int id)
         {
             var cat = await _context.Categories.FindAsync(id);
